@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f96302">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Penny Hunter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Penny Hunter SF</title>
+<style>
+:root{--orange:#f96302;--ink:#202124;--muted:#687078;--bg:#f5f6f7;--card:#fff;--line:#e4e7ea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--orange);color:#fff;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.9;font-weight:700}
+h1{margin:5px 0 4px;font-size:27px}header p{margin:0;font-size:14px;opacity:.95}
+main{max-width:720px;margin:auto;padding:16px 14px 90px}
+.tabs{display:flex;gap:8px;margin:0 0 15px;overflow:auto}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:650;white-space:nowrap}
+.tab.active{background:#202124;color:#fff;border-color:#202124}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;box-shadow:0 2px 8px #10182808}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5d9dd;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:70px;resize:vertical}
+button,.button{border:0;background:var(--orange);color:white;border-radius:11px;padding:12px 15px;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:#eceff1;color:#202124}
+button.danger{background:#fff0eb;color:#b53e00}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{display:flex;gap:12px;align-items:flex-start}
+.penny{background:#fff0e6;color:#b74600;font-weight:850;border-radius:10px;padding:8px 9px;min-width:62px;text-align:center}
+.item h3{margin:0 0 4px;font-size:16px}.item p{margin:3px 0;color:var(--muted);font-size:13px}
+.pill{display:inline-block;font-size:11px;font-weight:750;background:#eef1f3;border-radius:99px;padding:4px 8px;margin:3px 4px 0 0}
+.small{font-size:12px;color:var(--muted);line-height:1.45}
+.empty{text-align:center;padding:25px 12px;color:var(--muted)}
+.hidden{display:none!important}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:var(--muted);backdrop-filter:blur(12px)}
+a{color:#b74600;font-weight:650}
+@media(min-width:600px){main{padding-top:22px}.stats{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">Your free clearance tracker</div><h1>🪙 Penny Hunter SF</h1><p>Track possible Home Depot penny finds around the Bay Area.</p></header>
+<main>
+  <div class="stats">
+    <div class="stat"><strong id="dealCount">0</strong><span>Saved finds</span></div>
+    <div class="stat"><strong id="storeCount">0</strong><span>Stores tracked</span></div>
+    <div class="stat"><strong id="pennyCount">0</strong><span>Confirmed pennies</span></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="deals">Finds</button>
+    <button class="tab" data-tab="add">Add a find</button>
+    <button class="tab" data-tab="stores">Stores</button>
+    <button class="tab" data-tab="guide">How it works</button>
+  </nav>
+
+  <section id="deals" class="panel active">
+    <div class="card">
+      <label for="filter">Search saved finds</label>
+      <input id="filter" placeholder="Product, SKU, barcode, or store…">
+      <div class="actions">
+        <select id="statusFilter" aria-label="Filter status">
+          <option value="all">All statuses</option><option value="reported">Reported</option><option value="checked">Checked in store</option><option value="confirmed">Confirmed $0.01</option>
+        </select>
+        <button class="secondary" id="exportBtn">Export list</button>
+      </div>
+    </div>
+    <div id="dealList"></div>
+  </section>
+
+  <section id="add" class="panel">
+    <div class="card">
+      <h2 style="margin:0 0 5px;font-size:19px">Add a possible find</h2>
+      <p class="small">Save product details you find in clearance aisles or from a community post. A saved report is not a guarantee of price or stock.</p>
+      <form id="dealForm">
+        <label for="product">Product name *</label><input id="product" required placeholder="e.g. seasonal garden item">
+        <label for="sku">SKU / Internet # / barcode</label><input id="sku" placeholder="Enter product number">
+        <label for="store">Store *</label>
+        <select id="store" required>
+          <option value="">Choose a store</option>
+          <option>Home Depot - Colma</option><option>Home Depot - Daly City</option><option>Home Depot - Emeryville</option><option>Home Depot - San Francisco (other)</option><option>Other Bay Area store</option>
+        </select>
+        <label for="price">Price seen</label><input id="price" placeholder="e.g. $0.01 or unknown">
+        <label for="status">Status</label>
+        <select id="status"><option value="reported">Reported - not checked</option><option value="checked">Checked in store</option><option value="confirmed">Confirmed $0.01 at register</option></select>
+        <label for="source">Where did you hear about it?</label><input id="source" placeholder="e.g. my own scan, community post">
+        <label for="notes">Notes</label><textarea id="notes" placeholder="Aisle, date checked, quantity, etc."></textarea>
+        <div class="actions"><button type="submit">Save find</button><button class="secondary" type="reset">Clear</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="stores" class="panel">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:19px">Bay Area starting points</h2>
+      <p class="small">Use these as a starting list, then verify the closest branch and hours before visiting.</p>
+      <p><b>Home Depot - Colma</b><br><span class="small">91 Colma Blvd, Colma, CA</span></p>
+      <p><b>Home Depot - Daly City</b><br><span class="small">303 Lake Merced Blvd, Daly City, CA</span></p>
+      <p><b>Home Depot - Emeryville</b><br><span class="small">3838 Hollis St, Emeryville, CA</span></p>
+      <p><b>Find another store:</b><br><a target="_blank" rel="noopener" href="https://www.homedepot.com/l/storeDirectory">Home Depot store locator</a></p>
+    </div>
+  </section>
+
+  <section id="guide" class="panel">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:19px">How to hunt responsibly</h2>
+      <ol style="padding-left:20px;line-height:1.55">
+        <li>Look for clearance and seasonal sections.</li>
+        <li>Record the exact SKU or barcode and the store.</li>
+        <li>Check the price with an associate or at checkout before assuming it is a penny item.</li>
+        <li>Update the status after you physically check it.</li>
+        <li>Respect store policy. Some penny items are marked for removal and may not be sold.</li>
+      </ol>
+      <p class="small"><b>Important:</b> This starter app does not access Home Depot's internal inventory, scrape private systems, or guarantee live penny pricing. It stores your own finds on this device. Use only public information and normal in-store price checks.</p>
+      <div class="actions"><a class="button" href="https://www.homedepot.com/" target="_blank" rel="noopener">Open Home Depot</a><a class="button" style="background:#333" href="https://www.google.com/search?q=Home+Depot+penny+deals+community" target="_blank" rel="noopener">Search community reports</a></div>
+    </div>
+  </section>
+</main>
+<footer>Saved on this device • Not affiliated with The Home Depot</footer>
+<script>
+const KEY='pennyHunterSF.v1';
+let deals=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(deals));render()}
+function render(){
+  $('dealCount').textContent=deals.length;
+  $('storeCount').textContent=new Set(deals.map(x=>x.store)).size;
+  $('pennyCount').textContent=deals.filter(x=>x.status==='confirmed').length;
+  const q=$('filter').value.toLowerCase(), sf=$('statusFilter').value;
+  const list=deals.filter(x=>(sf==='all'||x.status===sf)&&[x.product,x.sku,x.store,x.notes].join(' ').toLowerCase().includes(q));
+  $('dealList').innerHTML=list.length?list.slice().reverse().map(x=>`
+    <article class="card item">
+      <div class="penny">${x.price||'—'}</div><div style="flex:1;min-width:0">
+      <h3>${esc(x.product)}</h3><p>${esc(x.store)} · ${esc(x.date)}</p>
+      <p>SKU/barcode: ${esc(x.sku||'Not added')}</p>
+      <span class="pill">${label(x.status)}</span>${x.source?`<span class="pill">${esc(x.source)}</span>`:''}
+      ${x.notes?`<p>${esc(x.notes)}</p>`:''}
+      <div class="actions"><button class="secondary" onclick="changeStatus('${x.id}')">Update status</button><button class="danger" onclick="removeDeal('${x.id}')">Delete</button></div>
+      </div></article>`).join(''):'<div class="card empty">No saved finds yet. Add your first possible penny item.</div>';
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function label(s){return ({reported:'Reported',checked:'Checked in store',confirmed:'Confirmed $0.01'})[s]||s}
+window.changeStatus=id=>{const x=deals.find(d=>d.id===id);if(!x)return;const next={reported:'checked',checked:'confirmed',confirmed:'reported'};x.status=next[x.status];save()};
+window.removeDeal=id=>{if(confirm('Delete this saved find?')){deals=deals.filter(d=>d.id!==id);save()}};
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
+$('dealForm').addEventListener('submit',e=>{e.preventDefault();deals.push({id:Date.now().toString(),product:$('product').value.trim(),sku:$('sku').value.trim(),store:$('store').value,price:$('price').value.trim(),status:$('status').value,source:$('source').value.trim(),notes:$('notes').value.trim(),date:new Date().toLocaleDateString()});e.target.reset();save();document.querySelector('[data-tab="deals"]').click()});
+$('filter').addEventListener('input',render);$('statusFilter').addEventListener('change',render);
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(deals,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='penny-hunter-finds.json';a.click();URL.revokeObjectURL(a.href)});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
